@@ -10,51 +10,67 @@ This repository is a standalone Mule application and migration demonstration wit
                          MULE DEMO - PRODUCT CATALOGUE
                          =============================
 
-  Push to main OR manual dispatch
-  Inputs: version, execute_munit, require_secret
-                     |
-                     v
-  +------------------------------------------------------------+
+  Developer / presenter
+          |
+          | push to main OR manual dispatch
+          | inputs: version, execute_munit, require_secret
+          v
+  +-------------------------------------------------------------+
   | 01-build-publish-dev.yml                                    |
-  |                                                            |
+  | Thin caller: orchestrates reusable workflows with job needs |
+  +-----------------------------+-------------------------------+
+                                |
+                                v
+  +-------------------------------------------------------------+
   | reusable-mule-build.yml                                     |
-  |   Java 17 + Maven -> Python tests -> synthetic parent POM    |
-  |   mvn clean deploy -> optional real MUnit tests             |
-  |                         |                                  |
-  |                         v                                  |
+  |                                                             |
+  | Checkout -> Java 17 + Maven -> Python tests -> parent POM   |
+  |                                    |                        |
+  |                         mvn clean deploy                    |
+  |                     optional real MUnit tests               |
+  |                                    |                        |
+  |                  product catalogue Mule JAR + POM           |
+  |                  GAV, source revision, SHA-256              |
+  +-----------------------------+-------------------------------+
+                                |
+                                v
+  +-------------------------------------------------------------+
   | File-based Maven repository: demo-exchange/                 |
-  | Mule JAR + POM, version, source revision and SHA-256         |
-  | Saved as GitHub Actions artifact (7-day retention)           |
-  |                         |                                  |
-  |                         v                                  |
-  | reusable-mule-deploy.yml -> simulated DEV deployment        |
-  |                                                            |
-  | WORKFLOW ENDS HERE. No automatic higher-environment jobs.   |
-  +------------------------------------------------------------+
-
-  Later: manually run 02-deployment-only.yml
-  Inputs: original publication run ID, exact version,
-          ONE destination: SIT, UAT or PROD, require_secret
-                     |
-                     | downloads the saved publication
-                     v
-  +------------------------------------------------------------+
+  | Saved as a GitHub Actions artifact (7-day retention)        |
+  | Simulates Exchange; no Anypoint API calls                   |
+  +-----------------------------+-------------------------------+
+                                |
+              SAME published JAR + POM, NO rebuild
+                                |
+             +------------------+-------------------+
+             |                                      |
+             v                                      v
+  +----------------------------+     +-----------------------------+
+  | Automatic DEV deployment   |     | 02-deployment-only.yml      |
+  | DEV only; then stop        |     | Manual: prior run + version |
+  | Same reusable deployer     |     | + destination environment   |
+  +----------+-----------------+     +--------------+--------------+
+             |                                      |
+             +------------------+-------------------+
+                                v
+  +-------------------------------------------------------------+
   | reusable-mule-deploy.yml                                    |
-  |                                                            |
-  | Verify coordinates, source run and JAR/POM checksums        |
-  | DEMO_TOKEN -> check presence; value never logged            |
-  | Read catalogue.json from selected JAR; NO rebuild           |
-  | Start localhost Python stand-in -> three HTTP smoke checks  |
-  | Save receipt: artifact identity, checksum, no rebuild        |
-  +------------------------------------------------------------+
-                     |
-                     v
-           Selected environment only
-                 SIT / UAT / PROD
+  |                                                             |
+  | Download publication -> verify GAV/run/JAR/POM checksums    |
+  |                                |                            |
+  | DEMO_TOKEN -----------------> check secret presence         |
+  | (inert Actions secret;        value never logged            |
+  |  passed explicitly)            |                            |
+  |                                v                            |
+  | Read catalogue.json from JAR -> localhost Python stand-in   |
+  |                                |                            |
+  |       /health + /catalogue?category=electronics             |
+  |               + unknown-category HTTP checks                |
+  |                                |                            |
+  |      JSON receipt: artifact identity, checksum, no rebuild  |
+  +-------------------------------------------------------------+
 
-  Each higher-environment deployment is a separate manual run.
-  Selecting SIT does not trigger UAT or PROD. No environment
-  ordering or approval policy is enforced by this example.
+  SIT, UAT and PROD each require a separate manual run.
 
   Real: Maven packaging/publication, optional MUnit in Mule Kernel,
         artifact selection, byte verification and HTTP smoke checks.
@@ -62,11 +78,9 @@ This repository is a standalone Mule application and migration demonstration wit
 
   LOCAL EQUIVALENT: make
     lint + XML/link checks + Python tests
-      -> Maven skip-tests and MUnit-enabled publication checks
-      -> exercise DEV and each higher-environment deployer separately
-      -> verify identical artifact identity and UAT reselection
-  The local test harness exercises all destinations automatically;
-  this does not represent automatic promotion in GitHub Actions.
+      -> Maven skip-tests publication + four-environment checks
+      -> Maven MUnit publication + four-environment checks
+      -> repeat UAT selection without rebuilding
 ```
 
 ## What runs for real, and what is simulated
