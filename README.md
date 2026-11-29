@@ -175,7 +175,7 @@ The POM selects the **Mule Kernel** runtime. The selected test combination is Mu
 
 MUnit starts a real Mule Kernel runtime in the **build job** when requested. The receipt field `mule_runtime_executed: false` describes the **deployment job**, which always uses the Python stand-in.
 
-## Files to present
+## Files of interest
 
 | File | Purpose |
 |---|---|
