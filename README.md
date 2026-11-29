@@ -1,6 +1,6 @@
 # Mule Demo POC
 
-This example rehearses a MuleSoft delivery pattern: **DEV builds and publishes an application JAR, then DEV/SIT/UAT/PROD select that publication for deployment without rebuilding it.** All application code, catalogue data, coordinates and parent configuration are synthetic. All source, data and configuration are created solely for this public demonstration.
+This example rehearses a MuleSoft delivery pattern: **DEV builds and publishes an application JAR, then DEV/SIT/UAT/PROD select that publication for deployment without rebuilding it.** All application code, catalogue data, coordinates and parent configuration are synthetic.
 
 This repository is a standalone Mule application and migration demonstration with its own reusable workflows, synthetic data and Jenkins examples.
 
@@ -22,7 +22,7 @@ This repository is a standalone Mule application and migration demonstration wit
 
 ## Validation
 
-See [VALIDATION.md](VALIDATION.md) for checks performed in this repository.
+Run `make` to perform the local checks described below.
 
 ## Run the main demo
 
@@ -111,18 +111,21 @@ MUnit starts a real Mule Kernel runtime in the **build job** when requested. The
 
 ## Local use
 
-Use Java 17, Maven 3.8.7 and Python 3.12 or newer. The helper uses Python's standard library.
+Install Java 17, Maven 3.8.7, Python 3.12 or newer and [actionlint](https://github.com/rhysd/actionlint). Then run:
 
 ```bash
-python3 -m unittest discover -s tests -v
-python3 scripts/platform.py set-version --version 1.0.0
-mvn -B -f demo-parent/pom.xml clean install -DskipTests=true
-mvn -B clean deploy -e -U -DskipTests=true
-python3 scripts/platform.py manifest --version 1.0.0
-DEMO_TOKEN=local-demo-only python3 scripts/platform.py deploy \
-  --version 1.0.0 --environment DEV --require-secret true
-DEMO_TOKEN=local-demo-only python3 scripts/platform.py deploy \
-  --version 1.0.0 --environment UAT --require-secret true
+make
+```
+
+The default target runs workflow linting, XML parsing, documentation-link checks, seven Python tests, real Maven packaging/publication in both test-skipping and MUnit-enabled modes, and simulated DEV/SIT/UAT/PROD deployment. It checks the MUnit results, packaged content and matching artifact checksums, then repeats UAT selection from the saved publication without rebuilding.
+
+The integration checks download public Maven dependencies and start localhost HTTP servers. Outputs go to ignored `target/`, `demo-exchange/` and `receipts/` directories. They use an inert local demo token, with no external service credentials. Maven's `clean` goal replaces previous build output.
+
+```bash
+make unit                 # Python tests only
+make static               # Lint and source checks only
+make integration          # Both Maven modes and simulated delivery
+make PYTHON=python3.12 MVN=/path/to/mvn ACTIONLINT=/path/to/actionlint
 ```
 
 Local simulator tests use a tiny ZIP fixture to exercise selection and HTTP handling. **That fixture is not used by the build workflow**, which requires the real Maven-published Mule application JAR.
