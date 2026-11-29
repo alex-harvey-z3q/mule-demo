@@ -127,7 +127,9 @@ The simulated deployment uses an inert `DEMO_TOKEN` to demonstrate secret passin
 gh secret set DEMO_TOKEN --repo alex-harvey-z3q/mule-demo
 ```
 
-Alternatively, add it through Settings → Secrets and variables → Actions. A run with **require_secret** selected fails if the value is missing. No token value is logged or written to a receipt.
+The value was supplied privately and grants no access to any external service. Successful deployment runs have already verified secret passing with **require_secret** enabled. No further secret setup is needed to run this demo.
+
+The workflows pass the secret explicitly to the reusable deployer. A run with **require_secret** selected fails if the value is missing. No token value is logged or written to a receipt. The existing secret can be replaced using the command above or managed through Settings → Secrets and variables → Actions.
 
 ## Manually deploy SIT, UAT or PROD
 
