@@ -10,7 +10,7 @@ This repository is a standalone Mule application and migration demonstration wit
                          MULE DEMO - PRODUCT CATALOGUE
                          =============================
 
-  Developer / presenter
+     Developer
           |
           | push to main OR manual dispatch
           | inputs: version, execute_munit, require_secret
@@ -26,9 +26,11 @@ This repository is a standalone Mule application and migration demonstration wit
   |                                                             |
   | Checkout -> Java 17 + Maven -> Python tests -> parent POM   |
   |                                    |                        |
+  |                                    v                        |
   |                         mvn clean deploy                    |
   |                     optional real MUnit tests               |
   |                                    |                        |
+  |                                    v                        |
   |                  product catalogue Mule JAR + POM           |
   |                  GAV, source revision, SHA-256              |
   +-----------------------------+-------------------------------+
@@ -41,7 +43,7 @@ This repository is a standalone Mule application and migration demonstration wit
   +-----------------------------+-------------------------------+
                                 |
               SAME published JAR + POM, NO rebuild
-                                |
+                                v
              +------------------+-------------------+
              |                                      |
              v                                      v
@@ -58,6 +60,7 @@ This repository is a standalone Mule application and migration demonstration wit
   |                                                             |
   | Download publication -> verify GAV/run/JAR/POM checksums    |
   |                                |                            |
+  |                                v                            |
   | DEMO_TOKEN -----------------> check secret presence         |
   | (inert Actions secret;        value never logged            |
   |  passed explicitly)            |                            |
@@ -67,6 +70,7 @@ This repository is a standalone Mule application and migration demonstration wit
   |       /health + /catalogue?category=electronics             |
   |               + unknown-category HTTP checks                |
   |                                |                            |
+  |                                v                            |
   |      JSON receipt: artifact identity, checksum, no rebuild  |
   +-------------------------------------------------------------+
 
