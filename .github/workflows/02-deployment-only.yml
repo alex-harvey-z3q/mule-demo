@@ -2,11 +2,8 @@ name: 02 Mule Demo deploy an existing publication
 run-name: "Deploy published Mule ${{ inputs.version }} to ${{ inputs.target_environment }}"
 
 on:
-
   workflow_dispatch:
-
     inputs:
-
       source_run_id:
         description: Successful workflow 01 run ID holding the published package
         type: string
@@ -33,22 +30,15 @@ permissions:
   actions: read
 
 jobs:
-
   deploy:
     uses: ./.github/workflows/reusable-mule-deploy.yml
 
     with:
-
       version: ${{ inputs.version }}
-
       target_environment: ${{ inputs.target_environment }}
-
       source_run_id: ${{ inputs.source_run_id }}
-
       exchange_artifact: mule-exchange-${{ inputs.source_run_id }}
-
       require_secret: ${{ inputs.require_secret }}
 
     secrets:
-
       demo_token: ${{ secrets.DEMO_TOKEN }}

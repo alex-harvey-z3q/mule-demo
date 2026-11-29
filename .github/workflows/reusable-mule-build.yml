@@ -1,11 +1,8 @@
 name: Reusable synthetic Mule build and publication
 
 on:
-
   workflow_call:
-
     inputs:
-
       version:
         type: string
         required: true
@@ -15,7 +12,6 @@ on:
         default: false
 
     outputs:
-
       package_version:
         description: Published application version
         value: ${{ jobs.publish.outputs.version }}
@@ -28,20 +24,16 @@ permissions:
   contents: read
 
 jobs:
-
   publish:
     name: Build and publish the Mule JAR
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
     outputs:
-
       version: ${{ steps.release.outputs.version }}
-
       exchange_artifact: mule-exchange-${{ github.run_id }}
 
     steps:
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

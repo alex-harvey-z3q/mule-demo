@@ -1,11 +1,8 @@
 name: Reusable deployment-only selector and simulated runtime
 
 on:
-
   workflow_call:
-
     inputs:
-
       version:
         type: string
         required: true
@@ -27,7 +24,6 @@ on:
         default: true
 
     secrets:
-
       demo_token:
         required: false
 
@@ -36,14 +32,12 @@ permissions:
   actions: read
 
 jobs:
-
   deploy:
     name: Select published JAR and simulate ${{ inputs.target_environment }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
     steps:
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

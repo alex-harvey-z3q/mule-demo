@@ -2,14 +2,11 @@ name: 01 Mule Demo build, publish and deploy to DEV
 run-name: "Mule POC — ${{ inputs.version || github.run_number }} — ${{ github.actor }}"
 
 on:
-
   push:
     branches: [main]
 
   workflow_dispatch:
-
     inputs:
-
       version:
         description: Synthetic release version
         required: true
@@ -31,15 +28,12 @@ permissions:
   actions: read
 
 jobs:
-
   publish:
     name: DEV build and publication
     uses: ./.github/workflows/reusable-mule-build.yml
 
     with:
-
       version: ${{ inputs.version || format('1.0.{0}', github.run_number) }}
-
       execute_munit: ${{ inputs.execute_munit || false }}
 
   dev:
@@ -48,17 +42,11 @@ jobs:
     uses: ./.github/workflows/reusable-mule-deploy.yml
 
     with:
-
       version: ${{ needs.publish.outputs.package_version }}
-
       target_environment: DEV
-
       source_run_id: ${{ format('{0}', github.run_id) }}
-
       exchange_artifact: ${{ needs.publish.outputs.exchange_artifact }}
-
       require_secret: ${{ github.event_name == 'push' || inputs.require_secret }}
 
     secrets:
-
       demo_token: ${{ secrets.DEMO_TOKEN }}
