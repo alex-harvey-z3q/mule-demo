@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+  <http:listener-config name="demo-http"><http:listener-connection host="127.0.0.1" port="8081"/></http:listener-config>
+  <flow name="catalogue-http">
+    <http:listener config-ref="demo-http" path="/catalogue" allowedMethods="GET"/>
+    <set-variable variableName="category" value="#[attributes.queryParams.category default 'electronics']"/>
+    <flow-ref name="catalogue-response"/>
+  </flow>
+  <flow name="catalogue-response">
+    <flow-ref name="load-synthetic-products"/>
+    <set-payload value="#[output application/json --- payload filter ((product) -&gt; product.category == (vars.category default 'electronics'))]"/>
+  </flow>
+  <sub-flow name="load-synthetic-products"><set-payload value="#[readUrl('classpath://catalogue.json', 'application/json')]"/></sub-flow>
+</mule>

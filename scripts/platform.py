@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 GROUP = 'org.example.mule'
-ARTIFACT = 'synthetic-timetable-api'
+ARTIFACT = 'synthetic-catalogue-api'
 NS = {'m': 'http://maven.apache.org/POM/4.0.0'}
 
 
@@ -98,19 +98,19 @@ def select(repository, version, expected_run=None):
 def simulated_runtime(jar):
     # Read the real packaged fixture. This Python service is NOT a Mule runtime.
     with zipfile.ZipFile(jar) as archive:
-        names = [n for n in archive.namelist() if n.split('/')[-1] == 'timetable.json']
+        names = [n for n in archive.namelist() if n.split('/')[-1] == 'catalogue.json']
         if len(names) != 1:
-            raise ValueError('Application JAR must contain one timetable.json fixture')
-        sessions = json.loads(archive.read(names[0]))
+            raise ValueError('Application JAR must contain one catalogue.json fixture')
+        products = json.loads(archive.read(names[0]))
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             parsed = urllib.parse.urlsplit(self.path)
             if parsed.path == '/health':
                 value = {'status': 'UP', 'runtime': 'python-stand-in'}
-            elif parsed.path == '/timetable':
-                day = urllib.parse.parse_qs(parsed.query).get('day', ['monday'])[0]
-                value = [s for s in sessions if s['day'] == day]
+            elif parsed.path == '/catalogue':
+                category = urllib.parse.parse_qs(parsed.query).get('category', ['electronics'])[0]
+                value = [s for s in products if s['category'] == category]
             else:
                 self.send_error(404)
                 return
@@ -147,10 +147,10 @@ def deploy(repository, version, environment, expected_run=None, require_secret=F
                 return json.load(response)
         if get('/health')['status'] != 'UP':
             raise ValueError('Health check failed')
-        if get('/timetable?day=monday')[0]['id'] != 'demo-101':
-            raise ValueError('Synthetic timetable smoke check failed')
-        if get('/timetable?day=not-a-day') != []:
-            raise ValueError('Empty-day smoke check failed')
+        if get('/catalogue?category=electronics')[0]['id'] != 'demo-101':
+            raise ValueError('Synthetic catalogue smoke check failed')
+        if get('/catalogue?category=unknown-category') != []:
+            raise ValueError('Empty-category smoke check failed')
     receipt = dict(data, environment=environment, deployment_simulated=True,
                    mule_runtime_executed=False, smoke_checks=3,
                    secret_supplied=token_present, rebuilt=False)

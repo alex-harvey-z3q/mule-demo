@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:munit="http://www.mulesoft.org/schema/mule/munit" xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd http://www.mulesoft.org/schema/mule/munit-tools http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+  <munit:config name="synthetic-catalogue-suite"/>
+  <munit:test name="electronics-has-a-product" description="Select Electronics from synthetic packaged data">
+    <munit:execution><munit:set-event><munit:variables><munit:variable key="category" value="electronics"/></munit:variables></munit:set-event><flow-ref name="catalogue-response"/></munit:execution>
+    <munit:validation><munit-tools:assert-that expression="#[sizeOf(payload)]" is="#[MunitTools::equalTo(1)]"/><munit-tools:assert-that expression="#[payload[0].id]" is="#[MunitTools::equalTo('demo-101')]"/></munit:validation>
+  </munit:test>
+  <munit:test name="home-uses-a-mocked-source" description="Mock the data boundary without calling an external service">
+    <munit:behavior><munit-tools:mock-when processor="flow-ref"><munit-tools:with-attributes><munit-tools:with-attribute attributeName="name" whereValue="load-synthetic-products"/></munit-tools:with-attributes><munit-tools:then-return><munit-tools:payload value="#[[{id: 'mock-303', category: 'home'}]]" mediaType="application/java"/></munit-tools:then-return></munit-tools:mock-when></munit:behavior>
+    <munit:execution><munit:set-event><munit:variables><munit:variable key="category" value="home"/></munit:variables></munit:set-event><flow-ref name="catalogue-response"/></munit:execution>
+    <munit:validation><munit-tools:assert-that expression="#[payload[0].id]" is="#[MunitTools::equalTo('mock-303')]"/></munit:validation>
+  </munit:test>
+  <munit:test name="unknown-category-is-empty" description="An unknown category returns an empty result">
+    <munit:execution><munit:set-event><munit:variables><munit:variable key="category" value="unknown-category"/></munit:variables></munit:set-event><flow-ref name="catalogue-response"/></munit:execution>
+    <munit:validation><munit-tools:assert-that expression="#[sizeOf(payload)]" is="#[MunitTools::equalTo(0)]"/></munit:validation>
+  </munit:test>
+</mule>

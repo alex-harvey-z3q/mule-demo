@@ -1,6 +1,6 @@
 # Mule Demo POC
 
-This example rehearses a MuleSoft delivery pattern: **DEV builds and publishes an application JAR, then DEV/SIT/UAT/PROD select that publication for deployment without rebuilding it.** All application code, timetable data, coordinates and parent configuration are synthetic. No University source, private dependencies, identifiers or credentials are included.
+This example rehearses a MuleSoft delivery pattern: **DEV builds and publishes an application JAR, then DEV/SIT/UAT/PROD select that publication for deployment without rebuilding it.** All application code, catalogue data, coordinates and parent configuration are synthetic. All source, data and configuration are created solely for this public demonstration.
 
 This repository is a standalone Mule application and migration demonstration with its own reusable workflows, synthetic data and Jenkins examples.
 
@@ -8,13 +8,13 @@ This repository is a standalone Mule application and migration demonstration wit
 
 | Part | Implementation |
 |---|---|
-| Application source | A real Mule XML HTTP flow with two synthetic timetable entries, plus a synthetic parent POM |
+| Application source | A real Mule XML HTTP flow with two synthetic catalogue entries, plus a synthetic parent POM |
 | Toolchain | Java 17, checksum-verified Maven 3.8.7, Mule Maven plugin 4.3.1, Mule runtime selector 4.9.0 and MUnit 3.4.0 |
 | Packaging and Maven publication | Real `mvn clean deploy -e -U -DskipTests=true`, producing a Mule application JAR and publishing it and its POM to a local file-based Maven repository |
 | Exchange | Simulated by that Maven repository, retained as a GitHub Actions artifact for seven days; no Anypoint API is contacted |
 | Artifact selection | Real verification of group/artifact/version, publication run, source repository and SHA-256 of the published JAR and POM |
 | CloudHub deployment | Simulated; no CloudHub API is called and no Mule runtime is started by the deployment jobs |
-| Deployment smoke checks | Real HTTP requests to a temporary localhost-only Python service, using timetable data read from the selected JAR. This is explicitly not Mule execution |
+| Deployment smoke checks | Real HTTP requests to a temporary localhost-only Python service, using catalogue data read from the selected JAR. This is explicitly not Mule execution |
 | MUnit | Three real MUnit definitions are supplied. Delivery skips them by default; optional execution is a separate mode, and must produce three executed-test records to be reported as successful |
 | Secrets | Uses the example repository's inert `DEMO_TOKEN` to demonstrate explicit secret passing and missing-secret failure. It authenticates to no real service |
 
@@ -68,7 +68,7 @@ gh workflow run 02-deployment-only.yml \
 
 GitHub artifacts are a demonstration transport, not a persistent Exchange replacement. After seven days the publication may expire. Different publication runs have separate namespaces: the **run ID plus coordinates plus digest** identifies the selected package here. The POC does not enforce global immutability of a version across separate runs.
 
-## The real pipeline shape
+## Demonstrated delivery pattern
 
 | Stage | Maven/platform behaviour being represented | POC behaviour |
 |---|---|---|
@@ -76,17 +76,17 @@ GitHub artifacts are a demonstration transport, not a persistent Exchange replac
 | DEV deployment after successful build | `mvn mule:deploy -DskipTests=true` with environment-specific settings | Reusable deployment-only workflow selects the published JAR and runs the simulator |
 | SIT/UAT/PROD deployment | `mvn mule:deploy -DskipTests=true` selecting an Exchange asset | Same selector/byte-verification path; no rebuild and no new Maven publication |
 
-The real `mule:deploy` goal is **not executed** against a pretend CloudHub endpoint. Replacing the simulated adapter with real Exchange and CloudHub access is a distinct later integration task requiring an authorised personal sandbox or approved enterprise environment.
+The `mule:deploy` goal is **not executed** against a pretend CloudHub endpoint. Replacing the simulated adapter with real Exchange and CloudHub access is a distinct later integration task requiring an authorised personal sandbox or approved enterprise environment.
 
-The synthetic parent POM is installed before the main application build. This substitutes for an existing internal parent dependency without using private Nexus access. Only public Maven/MuleSoft dependencies are fetched. The Mule plugin version and Java 17 are explicit demo choices; this example is not a reproduction of a particular organisation's full parent hierarchy or runtime configuration.
+The synthetic parent POM centralises the demo toolchain versions and is installed before the application build. All dependencies come from public Maven/MuleSoft repositories.
 
 ## Three synthetic MUnit cases
 
-The suite in [src/test/munit/timetable-test.xml](src/test/munit/timetable-test.xml) checks:
+The suite in [src/test/munit/catalogue-test.xml](src/test/munit/catalogue-test.xml) checks:
 
-1. Monday selects the expected packaged session.
-2. Tuesday uses a mocked data-loading boundary.
-3. An unknown day produces an empty result.
+1. Electronics selects the expected packaged product.
+2. Home uses a mocked data-loading boundary.
+3. An unknown category produces an empty result.
 
 The optional `execute_munit` input changes Maven's test-skip flag to `false` and enables the declared 80% coverage gate for the application logic. The HTTP adapter flow is explicitly excluded from this MUnit coverage calculation; the synthetic tests call the logic flow directly. The manifest requires evidence of exactly three executed, non-failing tests. It cannot turn a skipped run into an apparent MUnit success.
 
@@ -100,7 +100,7 @@ MUnit starts a real Mule Kernel runtime in the **build job** when requested. The
 |---|---|
 | [pom.xml](pom.xml) | Mule packaging, file repository and MUnit execution/coverage configuration |
 | [demo-parent/pom.xml](demo-parent/pom.xml) | Synthetic shared versions and public repositories |
-| [src/main/mule/timetable.xml](src/main/mule/timetable.xml) | HTTP listener, flow references, resource loading and filtering |
+| [src/main/mule/catalogue.xml](src/main/mule/catalogue.xml) | HTTP listener, flow references, resource loading and filtering |
 | [.github/workflows/01-build-and-promote.yml](.github/workflows/01-build-and-promote.yml) | Thin orchestration caller and ordered environment jobs |
 | [.github/workflows/reusable-mule-build.yml](.github/workflows/reusable-mule-build.yml) | Reusable build/publication workflow |
 | [.github/workflows/reusable-mule-deploy.yml](.github/workflows/reusable-mule-deploy.yml) | Reusable deployment-only workflow |

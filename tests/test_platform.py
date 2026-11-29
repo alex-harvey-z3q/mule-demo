@@ -18,13 +18,13 @@ spec.loader.exec_module(platform)
 class PlatformTests(unittest.TestCase):
     def fixture(self, folder):
         repository = Path(folder) / 'exchange'
-        path = repository / 'org/example/mule/synthetic-timetable-api/1.0.0'
+        path = repository / 'org/example/mule/synthetic-catalogue-api/1.0.0'
         path.mkdir(parents=True)
-        jar = path / 'synthetic-timetable-api-1.0.0-mule-application.jar'
+        jar = path / 'synthetic-catalogue-api-1.0.0-mule-application.jar'
         # Only a test fixture, never used by the Maven build/publish workflow.
         with zipfile.ZipFile(jar, 'w') as archive:
-            archive.writestr('timetable.json', json.dumps([{'id': 'demo-101', 'day': 'monday'}]))
-        (path / 'synthetic-timetable-api-1.0.0.pom').write_text('<project/>')
+            archive.writestr('catalogue.json', json.dumps([{'id': 'demo-101', 'category': 'electronics'}]))
+        (path / 'synthetic-catalogue-api-1.0.0.pom').write_text('<project/>')
         with contextlib.redirect_stdout(io.StringIO()):
             platform.manifest(repository, '1.0.0')
         return repository, jar

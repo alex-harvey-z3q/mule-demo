@@ -1,0 +1,14 @@
+[
+  {
+    "id": "demo-101",
+    "category": "electronics",
+    "name": "Demo headphones",
+    "price": 49.95
+  },
+  {
+    "id": "demo-202",
+    "category": "home",
+    "name": "Demo desk lamp",
+    "price": 29.95
+  }
+]

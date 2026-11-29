@@ -2,9 +2,9 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <parent><groupId>org.example.mule</groupId><artifactId>synthetic-parent</artifactId><version>1.0.0</version><relativePath>demo-parent/pom.xml</relativePath></parent>
-  <artifactId>synthetic-timetable-api</artifactId><version>1.0.0</version><packaging>mule-application</packaging>
-  <name>Synthetic timetable API</name>
-  <description>Entirely synthetic Mule application; no University source or dependencies.</description>
+  <artifactId>synthetic-catalogue-api</artifactId><version>1.0.0</version><packaging>mule-application</packaging>
+  <name>Synthetic catalogue API</name>
+  <description>Synthetic product catalogue application for a public MuleSoft delivery demonstration.</description>
   <properties><demo.repository>${project.basedir}/demo-exchange</demo.repository></properties>
   <distributionManagement><repository><id>synthetic-exchange</id><name>File-based Exchange stand-in</name><url>file://${demo.repository}</url></repository></distributionManagement>
   <build><plugins>
@@ -17,7 +17,7 @@
         <!-- This synthetic application uses Kernel features; no EE credentials. -->
         <runtimeProduct>MULE</runtimeProduct>
         <runtimeVersion>${mule.runtime.version}</runtimeVersion>
-        <coverage><runCoverage>true</runCoverage><failBuild>true</failBuild><requiredApplicationCoverage>80</requiredApplicationCoverage><ignoreFlows><ignoreFlow>timetable-http</ignoreFlow></ignoreFlows></coverage>
+        <coverage><runCoverage>true</runCoverage><failBuild>true</failBuild><requiredApplicationCoverage>80</requiredApplicationCoverage><ignoreFlows><ignoreFlow>catalogue-http</ignoreFlow></ignoreFlows></coverage>
       </configuration>
     </plugin>
   </plugins></build>
