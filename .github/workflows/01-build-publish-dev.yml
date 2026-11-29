@@ -4,6 +4,14 @@ run-name: "Mule POC — ${{ inputs.version || github.run_number }} — ${{ githu
 on:
   push:
     branches: [main]
+    paths:
+      - 'src/**'
+      - 'pom.xml'
+      - 'demo-parent/**'
+      - 'mule-artifact.json'
+      - 'scripts/**'
+      - 'tests/**'
+      - '.github/workflows/**'
 
   workflow_dispatch:
     inputs:
