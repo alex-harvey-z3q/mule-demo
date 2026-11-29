@@ -37,9 +37,9 @@ This repository is a standalone Mule application and migration demonstration wit
                                 |
                                 v
   +-------------------------------------------------------------+
-  | File-based Maven repository: demo-exchange/                 |
-  | Saved as a GitHub Actions artifact (7-day retention)        |
-  | Simulates Exchange; no Anypoint API calls                   |
+  | Local folder: demo-exchange/                                |
+  | Stands in for Anypoint Exchange; no Anypoint API calls      |
+  | Folder saved as a GitHub Actions artifact (7 days)          |
   +-----------------------------+-------------------------------+
                                 |
               SAME published JAR + POM, NO rebuild
@@ -93,8 +93,8 @@ This repository is a standalone Mule application and migration demonstration wit
 |---|---|
 | Application source | A real Mule XML HTTP flow with two synthetic catalogue entries, plus a synthetic parent POM |
 | Toolchain | Java 17, checksum-verified Maven 3.8.7, Mule Maven plugin 4.3.1, Mule runtime selector 4.9.0 and MUnit 3.4.0 |
-| Packaging and Maven publication | Real `mvn clean deploy -e -U -DskipTests=true`, producing a Mule application JAR and publishing it and its POM to a local file-based Maven repository |
-| Exchange | Simulated by that Maven repository, retained as a GitHub Actions artifact for seven days; no Anypoint API is contacted |
+| Packaging and Maven publication | Real `mvn clean deploy -e -U -DskipTests=true`, producing a Mule application JAR and publishing it and its POM into the local `demo-exchange/` folder |
+| Anypoint Exchange stand-in | A local folder named `demo-exchange/` stores the published JAR and POM in Maven repository layout. GitHub Actions saves this folder as a workflow artifact for seven days. Deployment jobs download it to select the same published JAR; no Anypoint Exchange service is contacted |
 | Artifact selection | Real verification of group/artifact/version, publication run, source repository and SHA-256 of the published JAR and POM |
 | CloudHub deployment | Simulated; no CloudHub API is called and no Mule runtime is started by the deployment jobs |
 | Deployment smoke checks | Real HTTP requests to a temporary localhost-only Python service, using catalogue data read from the selected JAR. This is explicitly not Mule execution |
@@ -157,7 +157,7 @@ GitHub artifacts are a demonstration transport, not a persistent Exchange replac
 
 | Stage | Maven/platform behaviour being represented | POC behaviour |
 |---|---|---|
-| DEV build and publish | `mvn clean deploy -e -U -DskipTests=true` | Same Maven lifecycle/skip flags; repository URL is local, not Exchange |
+| DEV build and publish | `mvn clean deploy -e -U -DskipTests=true` | Same Maven lifecycle/skip flags; publishes into the local `demo-exchange/` folder, which stands in for Anypoint Exchange |
 | DEV deployment after successful build | `mvn mule:deploy -DskipTests=true` with environment-specific settings | Reusable deployment-only workflow selects the published JAR and runs the simulator |
 | SIT/UAT/PROD deployment | `mvn mule:deploy -DskipTests=true` selecting an Exchange asset | Same selector/byte-verification path; no rebuild and no new Maven publication |
 
