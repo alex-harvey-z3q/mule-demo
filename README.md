@@ -4,6 +4,83 @@ This example rehearses a MuleSoft delivery pattern: **DEV builds and publishes a
 
 This repository is a standalone Mule application and migration demonstration with its own reusable workflows, synthetic data and Jenkins examples.
 
+## Architecture
+
+```text
+                         MULE DEMO - PRODUCT CATALOGUE
+                         =============================
+
+  Developer / presenter
+          |
+          | push to main OR manual dispatch
+          | inputs: version, execute_munit, require_secret
+          v
+  +-------------------------------------------------------------+
+  | 01-build-and-promote.yml                                    |
+  | Thin caller: orchestrates reusable workflows with job needs |
+  +-----------------------------+-------------------------------+
+                                |
+                                v
+  +-------------------------------------------------------------+
+  | reusable-mule-build.yml                                     |
+  |                                                             |
+  | Checkout -> Java 17 + Maven -> Python tests -> parent POM   |
+  |                                    |                        |
+  |                         mvn clean deploy                    |
+  |                     optional real MUnit tests               |
+  |                                    |                        |
+  |                  product catalogue Mule JAR + POM           |
+  |                  GAV, source revision, SHA-256              |
+  +-----------------------------+-------------------------------+
+                                |
+                                v
+  +-------------------------------------------------------------+
+  | File-based Maven repository: demo-exchange/                 |
+  | Saved as a GitHub Actions artifact (7-day retention)        |
+  | Simulates Exchange; no Anypoint API calls                   |
+  +-----------------------------+-------------------------------+
+                                |
+              SAME published JAR + POM, NO rebuild
+                                |
+             +------------------+-------------------+
+             |                                      |
+             v                                      v
+  +----------------------------+     +-----------------------------+
+  | Ordered promotion          |     | 02-deployment-only.yml      |
+  | DEV -> SIT -> UAT -> PROD  |     | Manual: prior run + version |
+  | Same reusable deployer     |     | + destination environment   |
+  +----------+-----------------+     +--------------+--------------+
+             |                                      |
+             +------------------+-------------------+
+                                v
+  +-------------------------------------------------------------+
+  | reusable-mule-deploy.yml                                    |
+  |                                                             |
+  | Download publication -> verify GAV/run/JAR/POM checksums    |
+  |                                |                            |
+  | DEMO_TOKEN -----------------> check secret presence         |
+  | (inert Actions secret;        value never logged            |
+  |  passed explicitly)            |                            |
+  |                                v                            |
+  | Read catalogue.json from JAR -> localhost Python stand-in   |
+  |                                |                            |
+  |       /health + /catalogue?category=electronics             |
+  |               + unknown-category HTTP checks                |
+  |                                |                            |
+  |      JSON receipt: artifact identity, checksum, no rebuild  |
+  +-------------------------------------------------------------+
+
+  Real: Maven packaging/publication, optional MUnit in Mule Kernel,
+        artifact selection, byte verification and HTTP smoke checks.
+  Simulated: Exchange and CloudHub deployment. No external deployment.
+
+  LOCAL EQUIVALENT: make
+    lint + XML/link checks + Python tests
+      -> Maven skip-tests publication + four-environment checks
+      -> Maven MUnit publication + four-environment checks
+      -> repeat UAT selection without rebuilding
+```
+
 ## What runs for real, and what is simulated
 
 | Part | Implementation |
